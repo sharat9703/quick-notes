@@ -1,9 +1,13 @@
 import rateLimit from 'express-rate-limit';
 
-// Rate limiter for POST /notes: 10 requests per minute per user
+// Get rate limit configuration from environment variables with defaults
+const RATE_LIMIT_WINDOW_MS = parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10);
+const RATE_LIMIT_MAX_REQUESTS = parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '10', 10);
+
+// Rate limiter for POST /notes: configurable requests per window per user
 export const createNoteRateLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 10,
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  max: RATE_LIMIT_MAX_REQUESTS,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => {
@@ -11,9 +15,10 @@ export const createNoteRateLimiter = rateLimit({
     return (req as any).userId || req.ip;
   },
   handler: (req, res) => {
+    const windowSeconds = Math.ceil(RATE_LIMIT_WINDOW_MS / 1000);
     res.status(429).json({
-      error: 'Rate limit exceeded. Maximum 10 notes per minute',
-      retryAfter: '60 seconds'
+      error: `Rate limit exceeded. Maximum ${RATE_LIMIT_MAX_REQUESTS} notes per ${windowSeconds} seconds`,
+      retryAfter: `${windowSeconds} seconds`
     });
   }
 });

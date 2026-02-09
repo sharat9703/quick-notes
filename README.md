@@ -10,6 +10,31 @@ A secure, lightweight backend API for managing personal notes with authenticatio
 npm install
 ```
 
+### Configuration
+
+Create a `.env` file in the root directory (copy from `.env.example`):
+
+```bash
+cp .env.example .env
+```
+
+**Available Environment Variables:**
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | Server port | `3000` |
+| `NODE_ENV` | Environment mode | `development` |
+| `RATE_LIMIT_WINDOW_MS` | Rate limit window in milliseconds | `60000` (1 minute) |
+| `RATE_LIMIT_MAX_REQUESTS` | Max requests per window per user | `10` |
+
+**Example `.env` file:**
+```env
+PORT=3000
+NODE_ENV=development
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_MAX_REQUESTS=10
+```
+
 ### Run Development Server
 
 ```bash
@@ -70,7 +95,7 @@ curl -X POST http://localhost:3000/notes \
 }
 ```
 
-**Rate Limit:** 10 requests per minute per user
+**Rate Limit:** Configurable via environment variables (default: 10 requests per minute per user)
 
 ---
 
@@ -145,9 +170,13 @@ curl -X DELETE http://localhost:3000/notes/note_123 \
 
 ---
 
-## ✨ Extra Feature Implemented
+## ✨ Extra Features Implemented
 
-**Rate Limiting:** POST `/notes` limited to 10 requests/minute per user (returns 429 status with retry message)
+1. **Configurable Rate Limiting:** POST `/notes` rate limiting is fully configurable via environment variables
+   - `RATE_LIMIT_WINDOW_MS`: Set the time window in milliseconds
+   - `RATE_LIMIT_MAX_REQUESTS`: Set maximum requests allowed per window
+   - Default: 10 requests per minute per user
+   - Returns 429 status with retry message when exceeded
 
 ---
 
@@ -220,7 +249,7 @@ curl -X DELETE http://localhost:3000/notes/note_xxx \
 - **Storage:** In-memory (Map-based)
 - **Auth:** Token-based (UUID)
 - **Validation:** Custom validators
-- **Rate Limiting:** express-rate-limit (10/min per user)
+- **Rate Limiting:** express-rate-limit (configurable per user)
 
 ---
 
